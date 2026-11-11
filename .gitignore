@@ -1,0 +1,50 @@
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test and lint cache
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# VS Code local settings
+.vscode/
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Environment variables and secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Build and package files
+build/
+dist/
+*.egg-info/
+
+# Temporary experiment files
+temp/
+cache/
+
+# Large model files
+*.pt
+*.pth
+*.ckpt
+*.onnx
