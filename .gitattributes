@@ -1,0 +1,11 @@
+# Normalise line endings: the project is developed and run on Linux (WSL2).
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.mjb binary
+*.stl binary
