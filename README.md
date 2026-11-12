@@ -1,96 +1,166 @@
-# Robotics
+# Self-Correcting Embodied Manipulation Robot
 
-基于 MuJoCo 的机器人仿真与控制项目:涵盖仿真环境、控制算法、感知处理、失败恢复与评估的完整闭环。
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![MuJoCo](https://img.shields.io/badge/MuJoCo-4.0-orange)
+![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314E)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## 环境准备
+> A tabletop manipulation system that takes a short instruction, picks and places
+> objects, and when a grasp fails it works out *why* and tries again.
+
+Most pick-and-place demos assume the grasp will work. This one assumes it will not:
+when the gripper closes on air, slips, or the path is blocked, the system
+classifies the failure, re-observes the scene, and retries with a different
+strategy — then reports how much that actually bought, on matched scenes.
+
+## The loop
+
+```mermaid
+graph LR
+  O[Observe] --> P[Plan]
+  P --> A[Act]
+  A --> V[Verify]
+  V -->|success| R[Report]
+  V -->|failure| C[Recover]
+  C --> P
+```
+
+## The task
+
+The table holds **2 tools**, **2 recyclables**, **2 containers** and **1 movable
+obstacle**. The system is given one instruction:
+
+```text
+Put the tools in the toolbox and the recyclable objects in the green tray.
+```
+
+and must classify each object, order the operations, pick and place, verify every
+step, correct and retry on failure, and print a task report.
+
+## Status
+
+| Area | State |
+|---|---|
+| Environment (WSL2, Ubuntu 24.04, ROS 2 Jazzy, MuJoCo 4.0) | done |
+| Repository scaffold and documentation | done |
+| Arm simulation, kinematics, grasp state machine | next |
+| Vision-based picking | not started |
+| Failure typing and recovery | not started |
+| Matched-scene evaluation | not started |
+
+Current target is **Level 1** — see [docs/roadmap.md](docs/roadmap.md).
+
+## Repository layout
+
+```text
+self-correcting-robot/
+├── configs/            parameters only: scene, camera, control, experiments
+├── robot_description/  arm model, joint table, frame definitions
+├── simulation/         scene assembly, reset, physics stepping
+├── control/            forward/inverse kinematics, trajectories, joint control
+├── perception/         camera, colour detection, calibration, homography
+├── planning/           task planning, scene graph, skill library
+├── failure_recovery/   failure classification and recovery strategies
+├── learning/           demonstration data and behaviour cloning
+├── ros2_ws/            ROS 2 packages, nodes and launch files
+├── hardware/           real-arm configuration and calibration
+├── evaluation/         batch trials, metrics, figures
+├── tests/              pytest suites
+├── scripts/            one-off utilities: environment checks, smoke tests
+├── results/            experiment outputs (summaries tracked, raw output ignored)
+├── docs/               devlog, design notes, failure cases, roadmap
+└── media/              screenshots, GIFs, demo video
+```
+
+Each directory has its own README saying what belongs there and what does not.
+
+## Quick start
+
+### 1. Environment
+
+The project is developed on WSL2 + Ubuntu 24.04, with ROS 2 Jazzy installed from
+Debian packages and MuJoCo as a Python package.
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate
+git clone https://github.com/zc080930/self-correcting-robot.git
+cd self-correcting-robot
+
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-主要依赖:MuJoCo 4.x、NumPy、SciPy、OpenCV、Matplotlib、pytest。
+### 2. Verify the stack
 
-## 目录结构
-
-```text
-robotics/
-├── configs/         # 仿真、控制、评估参数(YAML/JSON)
-├── simulation/      # MuJoCo 模型加载、场景搭建、仿真步进封装
-├── control/         # 控制器与规划算法(PD、阻抗、MPC 等)
-├── perception/      # 传感器数据处理、状态估计、视觉
-├── recovery/        # 失败检测与恢复策略
-├── evaluation/      # 实验指标、批量评测脚本、结果汇总
-├── tests/           # 单元测试与仿真回归测试
-├── results/         # 运行输出:日志、指标、图表
-├── docs/
-│   ├── devlog/          # 开发日志
-│   ├── design_notes/    # 设计说明与决策记录
-│   └── failure_cases/   # 失败案例归档与复盘
-├── media/           # 截图、演示视频、动图
-├── README.md
-├── LICENSE
-├── requirements.txt
-└── .gitignore
+```bash
+python scripts/check_dependencies.py    # prints every core library version
+python scripts/mujoco_smoke_test.py     # opens a viewer with one red cube
 ```
 
-## 开发约定
+> Run both inside WSL. The Windows Python installation cannot load the MuJoCo
+> shared library on this machine, and the project is Linux-first by design.
+> The smoke test blocks the terminal until you close the viewer window.
 
-- 每个功能模块只通过公开函数接口对外暴露,内部实现可独立替换。
-- 所有可调参数放在 `configs/`,代码中不写魔法数字。
-- 新增实验先写进 `evaluation/`,只把需要长期对比的指标存进 `results/`。
-- 出现失败先归档到 `docs/failure_cases/`,再改代码。
- 
- 
-# Vision-Based Self-Correcting Robotic Manipulation
+### 3. ROS 2
 
-A MuJoCo-based robotic manipulation system that uses camera-based object
-localisation, detects empty grasps, and autonomously relocalises and retries.
+```bash
+sudo apt install ros-jazzy-desktop ros-dev-tools
+source /opt/ros/jazzy/setup.bash
+```
 
-## Current status
+## Roadmap
 
-Environment setup and simulation preparation.
+Fourteen dependency-ordered stages, grouped into three levels. No calendar dates:
+a stage advances when its gate passes.
 
-## Initial project scope
+| Level | Stages | Meaning |
+|---|---|---|
+| 1 | 0–5 | simulation, vision, closed-loop picking — resume-ready |
+| 2 | 6–10 | three failure types, recovery, ROS 2 nodes, multi-step tidying, language |
+| 3 | 11–13 | imitation learning, sim-to-real, real arm |
 
-- MuJoCo robotic arm simulation
-- Top-down RGB camera
-- OpenCV colour-based object localisation
-- Pick-and-place state machine
-- Empty-grasp detection
-- Autonomous relocalisation and retry
-- Matched-seed baseline evaluation
-- Reproducible experiment logging
+Stage-by-stage gates are in [docs/roadmap.md](docs/roadmap.md).
 
-## Planned evaluation
+## Planned experiments
 
-The baseline and recovery-enabled systems will be evaluated on matched
-randomised scenes with target displacements of:
+| Group | Question |
+|---|---|
+| A | does position generalisation hold at the workspace edges? |
+| B | how fast does success fall as vision noise grows (2/5/10/15 mm)? |
+| C | which part of recovery actually earns the gain? (ablation) |
+| D | how large is the sim-to-real gap on matched scenes? |
 
-- 0 mm
-- 10 mm
-- 20 mm
-- 30 mm
-- 40 mm
+The headline result will be the C group: task completion with and without
+recovery, on 100 matched scenes, reported with confidence intervals.
 
 ## Technology stack
 
-- Python 3.12
-- MuJoCo
-- NumPy
-- SciPy
-- OpenCV
-- Pandas
-- Matplotlib
-- PyTest
+| Layer | Choice |
+|---|---|
+| OS | WSL2 + Ubuntu 24.04 |
+| Middleware | ROS 2 Jazzy |
+| Simulation | MuJoCo 4.x |
+| Language | Python 3.12 |
+| Vision | OpenCV (HSV segmentation, homography) |
+| Control | NumPy, SciPy, hand-written damped-least-squares IK |
+| Learning | PyTorch (behaviour cloning, later stage) |
+| Data | Pandas, Matplotlib |
+| Tests | pytest |
 
-## Project status
+## Documentation
 
-Work in progress.
+- [docs/roadmap.md](docs/roadmap.md) — the fourteen stages and their gates
+- [docs/devlog/](docs/devlog/) — dated entries: what was done, what broke, what is next
+- [docs/design_notes/](docs/design_notes/) — decisions and their reasons
+- [docs/failure_cases/](docs/failure_cases/) — one file per failure, with root cause
+- [docs/ai_usage.md](docs/ai_usage.md) — how AI tools were used in this project
+- [docs/contribution_statement.md](docs/contribution_statement.md) — authorship statement
 
 ## Author
 
-Cheng Zou  
-MEng Mechanical and Electrical Engineering  
-University of Bristol
+Cheng Zou
+MEng Mechanical and Electrical Engineering, University of Bristol
+
+## License
+
+MIT — see [LICENSE](LICENSE).

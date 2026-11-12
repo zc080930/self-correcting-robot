@@ -48,3 +48,22 @@ cache/
 *.pth
 *.ckpt
 *.onnx
+
+# MuJoCo compiled models and helper checkouts
+*.mjb
+mujoco_menagerie/
+
+# ROS 2 build artefacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Datasets and checkpoints (large, regenerated locally)
+learning/datasets/
+learning/checkpoints/
+*.h5
+*.npz
+
+# Raw experiment output (summarised results stay tracked)
+results/raw/
+*.mp4
