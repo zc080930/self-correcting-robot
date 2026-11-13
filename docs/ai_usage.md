@@ -10,3 +10,4 @@ Suggested structure:
 - **What was written unaided** — the parts you designed and implemented yourself.
 - **Verification** — how every AI-assisted change was checked: tests, experiments,
   numbers you can point at.
+ 
