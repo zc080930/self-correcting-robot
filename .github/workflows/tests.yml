@@ -15,6 +15,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      # MuJoCo's wheel loads native libraries at import time; a bare runner has
+      # no GL stack at all, so install the minimum before anything imports it.
+      - name: System libraries for MuJoCo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libegl1 libosmesa6
+
       # Only the libraries the tests import. requirements.txt is a full frozen
       # environment recorded on Windows and contains platform-specific packages
       # that do not install on a Linux runner.
@@ -22,6 +29,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install "mujoco==4.0.1" numpy pytest
+          pip list
+
+      # If the import breaks, this step fails with a readable traceback instead
+      # of a silent non-zero exit inside pytest.
+      - name: Import check
+        run: |
+          python -c "import sys; print(sys.version)"
+          python -c "import mujoco, numpy; print('mujoco', mujoco.__version__); print('numpy', numpy.__version__)"
 
       - name: Run tests
-        run: pytest -q
+        run: python -m pytest tests -vv
