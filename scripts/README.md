@@ -8,6 +8,8 @@ code, so these files may use print statements and absolute paths.
 | check_dependencies.py | prints the version of every core library, fails loudly if one is missing |
 | mujoco_smoke_test.py | opens a MuJoCo viewer with a single red cube — confirms the GL stack works |
 | view_scene.py | opens the tabletop scene in the viewer, or runs the stage-1 assertions with --check |
+| verify_grip.py | no-slip check: places the block between the pads, closes, releases, wobbles the wrist |
+| cycles.py | ten open/close rounds on the gripper, writes results/gripper_cycles.csv |
 
 Run one:
 
