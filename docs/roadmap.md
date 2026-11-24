@@ -33,6 +33,26 @@ takes as long as it takes, and the gate is what protects the result.
 | 12 | Sim-to-real preparation | randomisation table and safety checklist complete |
 | 13 | Real arm and release | 30+ real trials, sim-to-real comparison, v1.0 tagged |
 
+## Research thread
+
+The project is one falsifiable question, recorded in `docs/CLAIM.md`: does
+failure typing actually pay, or is plain retry enough?
+
+| Condition | Recovery | Uses failure type |
+|---|---|---|
+| R0 | no | no |
+| R1 | yes | no (blind retry) |
+| R2 | yes | detected type |
+| R3 | yes | oracle label (upper bound) |
+
+Each condition runs on three scene distributions and three seeds. Statistics
+(Wilson intervals, paired McNemar) and the sample size (about 277 per cell for
+a ten-point effect) are fixed in `evaluation/stats.py` before any batch run.
+
+All three outcomes are informative: R2 close to R3 means detection is good
+enough; a large R2-R3 gap means detection is the bottleneck; R1 close to R2
+means the typing is decorative.
+
 ## Metrics
 
 | Metric | Pass | Strong |
