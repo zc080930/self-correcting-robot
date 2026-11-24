@@ -1,0 +1,78 @@
+# C 组扩展：恢复消融 R0–R3
+# 对应 docs/CLAIM.md；协议见 "05 - 具身实验协议" 的 C 组
+experiment: recovery_ablation
+claim_doc: docs/CLAIM.md
+
+# 四个条件：同一批初始场景，配对比较
+conditions:
+  R0:
+    name: no_recovery
+    recovery: false
+    uses_failure_type: false
+  R1:
+    name: blind_retry
+    recovery: true
+    uses_failure_type: false          # 不看类型，一律重抓
+  R2:
+    name: typed_detected
+    recovery: true
+    uses_failure_type: true
+    label_source: detector            # 本方法
+  R3:
+    name: typed_oracle
+    recovery: true
+    uses_failure_type: true
+    label_source: oracle              # 仿真真值，只用于上限
+
+# 三个场景分布：证明结论不是单场景巧合
+distributions:
+  D1:
+    name: nominal
+    object_scale: [0.9, 1.1]          # 物体尺寸倍率
+    friction: [0.6, 1.0]
+    pose_range_m: 0.05                # 初始位姿在桌面中心的半径
+    camera_noise_mm: 0
+  D2:
+    name: small_slippery
+    object_scale: [0.7, 0.9]
+    friction: [0.3, 0.5]
+    pose_range_m: 0.10
+    camera_noise_mm: 2
+  D3:
+    name: large_noisy
+    object_scale: [1.1, 1.4]
+    friction: [0.5, 0.8]
+    pose_range_m: 0.10
+    camera_noise_mm: 5
+
+# 配对：同一 (seed, distribution, episode) 下四个条件跑同一个初始场景
+seeds: [0, 1, 2]
+episodes_per_seed: 100
+trials_per_cell: 100                 # 趋势用；下结论补到 >= 300（见 required_n）
+min_trials_for_claim: 300
+
+# 样本量依据：72% -> 82%，alpha=0.05，power=0.8
+effect: {p1: 0.72, p2: 0.82, alpha: 0.05, power: 0.8}
+
+# 指标：不只报总成功率
+metrics:
+  - final_success                    # 主指标
+  - first_grasp_ok                   # 初次抓取
+  - retries
+  - task_time_s
+  - collisions
+  - recovery_cost                    # 恢复消耗的动作数
+  - false_recovery_rate              # 错误类型导致的无效恢复
+
+# 统计：与协议一致，不事后改口径
+stats:
+  ci: wilson                         # evaluation/stats.py: wilson_ci
+  paired_test: mcnemar_exact         # evaluation/stats.py: mcnemar_exact
+  report: mean_std_across_seeds
+  alpha: 0.05
+
+# 落盘
+output:
+  results_dir: results/exp_c
+  rows: one_csv_row_per_trial        # 字段见协议「CSV 字段」
+  meta: true                         # 写 meta.json：commit、模型、参数、时间
