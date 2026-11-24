@@ -1,0 +1,13 @@
+kind,name,x,y,z
+body,hand,0.5545,-0.0,0.6245
+joint,joint1,0.0,0.0,0.333
+joint,joint2,0.0,0.0,0.333
+joint,joint3,0.0,0.0,0.649
+joint,joint4,0.0825,0.0,0.649
+joint,joint5,0.4665,0.0,0.7315
+joint,joint6,0.4665,0.0,0.7315
+joint,joint7,0.5545,0.0,0.7315
+body,block,0.5,-0.1,0.02
+body,obstacle,0.44,0.06,0.03
+body,toolbox,0.6,0.2,0.0
+body,tray,0.6,-0.22,0.0
