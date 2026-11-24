@@ -51,7 +51,7 @@
 
 ## 6. 样本量（先算再跑）
 
-按 72% → 82%（+10pp）、α=0.05、power=0.8，两组各需 **约 274 次**：
+按 72% → 82%（+10pp）、α=0.05、power=0.8，两组各需 **约 277 次**：
 
 ```bash
 python -c "from evaluation.stats import required_n; print(required_n(0.72, 0.82))"
