@@ -43,12 +43,27 @@ step, correct and retry on failure, and print a task report.
 |---|---|
 | Environment (WSL2, Ubuntu 24.04, ROS 2 Jazzy, MuJoCo 4.0) | done |
 | Repository scaffold and documentation | done |
-| Arm simulation, kinematics, grasp state machine | next |
+| Arm simulation, joint control, gripper | done — stage 1 gate, 24 Nov 2026 |
+| Kinematics (forward, inverse, Jacobian) | next |
+| Grasp state machine | not started |
 | Vision-based picking | not started |
 | Failure typing and recovery | not started |
 | Matched-scene evaluation | not started |
 
 Current target is **Level 1** — see [docs/roadmap.md](docs/roadmap.md).
+
+### Stage 1 gate — passed 24 November 2026
+
+| Check | Result | Gate |
+|---|---|---|
+| Joints under closed-loop control | 7 / 7 | all seven |
+| Gripper open–close cycles | 10 / 10 | 10 |
+| Maximum table penetration | 0.55 mm (joint 2) | < 2 mm |
+| Minimum table clearance | 0.073 m (joint 4) | > 0 |
+| Motion log | 2,001 rows over 20 s | logged |
+| Motion video | 600 frames over 20 s | recorded |
+
+Full table, per joint: [docs/stage1_report.md](docs/stage1_report.md).
 
 ## Repository layout
 
